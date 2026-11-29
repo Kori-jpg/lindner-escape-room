@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Der verschlossene Personalschrank</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+:root{
+  --navy:#1F3A5F; --navy2:#2c4f7c; --orange:#E8833A; --orange-hell:#fdf0e6;
+  --bg:#f4f6f9; --karte:#ffffff; --text:#1c2733; --leise:#5b6878; --linie:#d9dfe7;
+  --gruen:#2e7d4f; --gruen-hell:#e6f4ec; --rot:#b3261e; --rot-hell:#fbe9e7;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;
+  padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header img{height:34px;width:auto;background:#fff;border-radius:8px;padding:3px}
+header .t{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .uhr{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:999px;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.6rem;line-height:1.25;margin:.2em 0 .5em;color:var(--navy)}
+h2{font-size:1.25rem;margin:1.2em 0 .5em;color:var(--navy)}
+p{margin:.5em 0}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:16px 18px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.story p:first-child{font-weight:700;color:var(--navy)}
+ul.liste{padding-left:1.2em;margin:.4em 0}
+ul.liste li{margin:.25em 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--navy);
+  background:var(--navy);color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn.zweit{background:#fff;color:var(--navy)}
+.btn.orange{background:var(--orange);border-color:var(--orange)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnreihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+label.feld{display:block;font-weight:600;margin:8px 0 4px}
+input[type=text],input[type=number],input[inputmode]{width:100%;min-height:48px;border:2px solid var(--linie);border-radius:10px;padding:8px 12px;background:#fff}
+input:focus,select:focus{outline:3px solid var(--orange);outline-offset:1px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:14px 0}
+.akte{position:relative;text-align:left;background:#fff;border:2px solid var(--linie);border-radius:var(--r);padding:14px;min-height:130px;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;touch-action:manipulation}
+.akte .nr{font-size:.85rem;color:var(--leise);font-weight:600}
+.akte .ti{font-weight:700;color:var(--navy);line-height:1.25}
+.akte .th{font-size:.85rem;color:var(--leise)}
+.akte .bu{position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;
+  background:var(--bg);color:var(--leise);border:2px dashed var(--linie)}
+.akte.fertig{border-color:var(--gruen);background:var(--gruen-hell)}
+.akte.fertig .bu{background:var(--gruen);color:#fff;border:2px solid var(--gruen)}
+.leiste{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.leiste span{width:42px;height:50px;border-radius:10px;background:#fff;border:2px solid var(--linie);display:grid;place-items:center;font-weight:800;font-size:1.4rem;color:var(--navy)}
+.leiste span.leer{color:transparent}
+.notiz{background:#fffbe9;border:1px solid #efe1a6;border-radius:10px;padding:12px 14px;margin:10px 0;box-shadow:2px 3px 0 rgba(0,0,0,.05)}
+.notiz p{margin:.35em 0}
+.teil{border-top:1px solid var(--linie);padding-top:12px;margin-top:14px}
+.teil:first-of-type{border-top:0;margin-top:4px;padding-top:0}
+.teil .frage{font-weight:700;margin-bottom:8px}
+.zeile{display:grid;grid-template-columns:1fr minmax(180px,40%);gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--linie)}
+.zeile:last-child{border-bottom:0}
+@media (max-width:600px){.zeile{grid-template-columns:1fr}}
+select{width:100%;min-height:48px;border:2px solid var(--linie);border-radius:10px;padding:6px 10px;background:#fff}
+.ok select,.ok input{border-color:var(--gruen);background:var(--gruen-hell)}
+.falsch select,.falsch input{border-color:var(--rot);background:var(--rot-hell)}
+.rechen{display:grid;grid-template-columns:1fr 110px;gap:8px 12px;align-items:center}
+.rechen .lab{font-weight:600}
+.rechen .sum{border-top:2px solid var(--navy);padding-top:6px}
+.mcfrage{margin:12px 0 16px}
+.mcfrage .q{font-weight:600;margin-bottom:6px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--linie);background:#fff;cursor:pointer;touch-action:manipulation}
+.opt.gew{border-color:var(--navy);background:#e8eef6;font-weight:600}
+.mcfrage.ok .opt.gew{border-color:var(--gruen);background:var(--gruen-hell)}
+.mcfrage.falsch .opt.gew{border-color:var(--rot);background:var(--rot-hell)}
+.anzeige{border:2px solid var(--navy);border-radius:12px;padding:14px;background:#fff;line-height:2.1}
+.anzeige .kopf{font-weight:800;color:var(--navy);margin-bottom:6px;line-height:1.4}
+.tok{display:inline;padding:4px 6px;border-radius:6px;border:2px solid transparent;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;touch-action:manipulation;background:transparent;text-align:left}
+.anzeige .tok{background:#f3f6fa;border-bottom:2px dotted #b8c3d1}
+.tok:hover{background:#eef2f7}
+.tok.an{background:var(--orange-hell);border-color:var(--orange);text-decoration:underline wavy var(--orange)}
+.liste-tok{display:flex;flex-wrap:wrap;gap:8px}
+.liste-tok .tok{display:inline-block;border:2px solid var(--linie);background:#fff;padding:8px 12px;line-height:1.3}
+.liste-tok .tok.an{border-color:var(--orange);background:var(--orange-hell)}
+.reihe-ziel{display:grid;gap:6px;margin:8px 0 12px;counter-reset:n}
+.reihe-ziel div{counter-increment:n;border:2px dashed var(--linie);border-radius:10px;padding:8px 12px;min-height:44px;display:flex;align-items:center;gap:10px;background:#fff}
+.reihe-ziel div::before{content:counter(n);font-weight:800;color:var(--navy);width:1.4em}
+.reihe-ziel div.voll{border-style:solid;border-color:var(--navy2)}
+.reihe-pool{display:flex;flex-wrap:wrap;gap:8px}
+.reihe-pool button{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--navy);background:#fff;cursor:pointer;text-align:left;touch-action:manipulation}
+.reihe-pool button:disabled{opacity:.25}
+.meldung{margin-top:10px;padding:10px 14px;border-radius:10px;font-weight:600}
+.meldung.ok{background:var(--gruen-hell);color:var(--gruen)}
+.meldung.falsch{background:var(--rot-hell);color:var(--rot)}
+.meldung.info{background:#e8eef6;color:var(--navy)}
+.tipps details{border:1px solid var(--linie);border-radius:10px;padding:0 14px;margin:8px 0;background:#fff}
+.tipps summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--navy);cursor:pointer}
+.tipps details[open]{padding-bottom:12px}
+.geloest-banner{background:var(--gruen);color:#fff;border-radius:var(--r);padding:16px 18px;margin:14px 0;display:flex;align-items:center;gap:16px}
+.geloest-banner .gross{font-size:2.4rem;font-weight:800;background:#fff;color:var(--gruen);width:64px;height:64px;border-radius:12px;display:grid;place-items:center;flex:none}
+.schloss{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.schloss input{width:46px;height:58px;text-align:center;font-size:1.6rem;font-weight:800;text-transform:uppercase;padding:0;border:2px solid var(--navy);border-radius:10px}
+.codefeld{max-width:220px;font-size:1.6rem;letter-spacing:.4em;text-align:center;font-weight:800}
+.ende{text-align:center}
+.ende .pokal{font-size:4rem;line-height:1}
+.ende table{margin:10px auto;border-collapse:collapse;font-size:1.15rem}
+.ende td{padding:6px 14px;border-bottom:1px solid var(--linie);text-align:left}
+.ende td:first-child{color:var(--leise)}
+.ende .team{font-size:1.8rem;font-weight:800;color:var(--navy)}
+.klein{font-size:.85rem;color:var(--leise)}
+.zurueck{background:none;border:0;color:var(--navy);font-weight:700;padding:10px 0;min-height:44px;cursor:pointer}
+.reset{margin-top:30px;text-align:center}
+.reset button{background:none;border:0;color:var(--leise);text-decoration:underline;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Lindner Bürowelt">
+  <div class="t" id="kopftitel">Der verschlossene Personalschrank</div>
+  <div class="uhr" id="uhr" hidden>00:00</div>
+</header>
+<main id="app"></main>
+<noscript><p style="padding:16px">Bitte JavaScript aktivieren.</p></noscript>
+<script>
+const D = {"titel": "Der verschlossene Personalschrank", "story": ["Heute, 15:40 Uhr, Personalabteilung der Lindner Bürowelt am Main KG.", "Thomas Brandt ist auf einer Schulung in Würzburg. Morgen früh trifft sich Frau Lindner mit dem Betriebsrat zur Nachfolge von Monika Becker. Alle Unterlagen dafür liegen im Personalschrank: Bewerbungsmappen, Anforderungsprofil, Stellenanzeige.", "Der Schrank hat ein Buchstabenschloss. Felix Stein hat die Kombination auf acht Akten verteilt. Jede Akte gibt ihren Buchstaben erst frei, wenn Sie die Aufgabe darin richtig lösen.", "Um 16:30 Uhr schließt die Haustechnik das Gebäude. Sie haben also etwa 45 Minuten."], "soGehts": ["Arbeiten Sie zu zweit oder zu dritt an einem Gerät (allein geht auch).", "Die Reihenfolge der Akten ist frei. Kommen Sie nicht weiter, nehmen Sie sich eine andere Akte vor.", "Jede Akte hat zwei Tipps. Tipp 1 erklärt das Wissen, Tipp 2 hilft beim Lösen. Benutzte Tipps werden gezählt.", "Haben Sie alle acht Buchstaben, öffnen Sie den Schrank. Den Schlussbildschirm zeigen Sie der Lehrkraft."], "akten": [{"id": "a1", "nr": 1, "titel": "Wer macht hier was?", "thema": "Aufgaben der Personalwirtschaft", "intro": "Auf Felix Steins Schreibtisch liegt eine Liste: „Was heute bei uns los war.“ Darunter steht: „Ordnet jede Tätigkeit dem richtigen Aufgabenfeld der Personalwirtschaft zu.“", "notiz": [], "tipps": ["Die Personalwirtschaft sorgt dafür, dass die richtigen Mitarbeitenden zur richtigen Zeit am richtigen Ort sind. Planung = Wie viele brauchen wir? Beschaffung = Leute finden. Einsatz = Wer arbeitet wann wo? Entwicklung = Weiterbildung. Verwaltung = Akten, Abrechnung. Freisetzung = Personal abbauen, Verträge enden.", "Jedes Aufgabenfeld kommt genau einmal vor. Die Schulung gehört zur Entwicklung, das Vertragsende zur Freisetzung."], "b": "P", "teile": [{"typ": "match", "frage": "Ordnen Sie jede Tätigkeit dem passenden Aufgabenfeld zu.", "optionen": ["Personalplanung", "Personalbeschaffung", "Personaleinsatz", "Personalentwicklung", "Personalverwaltung", "Personalfreisetzung"], "items": [{"id": "t1", "text": "Thomas Brandt berechnet, wie viele Fachberater der Vertrieb 2027 braucht.", "h": "c44a8974"}, {"id": "t2", "text": "Felix Stein veröffentlicht die Stellenanzeige für den Showroom.", "h": "704bc108"}, {"id": "t3", "text": "Jana Hoffmann teilt die Monteure für nächste Woche den Touren zu.", "h": "05186bd1"}, {"id": "t4", "text": "Giulia Rossi besucht eine Schulung zur neuen Raumplanungs-Software.", "h": "c61f4bb5"}, {"id": "t5", "text": "Sandra Kühn legt die Personalakte von Jonas Krüger an und erstellt die Entgeltabrechnung.", "h": "77cbcf9c"}, {"id": "t6", "text": "Der befristete Vertrag von Herrn Krämer endet am 30.04.2027 und wird nicht verlängert.", "h": "fedd8714"}]}]}, {"id": "a2", "nr": 2, "titel": "Die Notiz von Aylin Demir", "thema": "Personalbedarf berechnen", "intro": "In der Akte steckt eine Notiz der Kundenservice-Leiterin Aylin Demir: „Bitte bis Freitag ausrechnen, wie viele Leute wir bis 30.06.2027 einstellen müssen.“", "notiz": ["Wegen der neuen Service-Hotline für unsere Großkunden brauchen wir ab 01.01.2027 laut Stellenplan 10 Stellen im Kundenservice.", "Zurzeit arbeiten 8 Personen im Kundenservice.", "Eine Kollegin geht am 31.03.2027 in Rente.", "Ein Kollege wechselt am 01.04.2027 in den Vertrieb.", "Ein Kollege kommt am 01.02.2027 aus der Elternzeit zurück.", "Gabriele Richter macht im Februar eine zweitägige Weiterbildung."], "tipps": ["Rechenschema: Bruttopersonalbedarf (Stellenplan) – Ist-Bestand = Unter- oder Überdeckung. Dann + Abgänge – Zugänge = Nettopersonalbedarf. Abgänge sind z. B. Rente, Wechsel, Kündigung. Zugänge sind z. B. Rückkehr aus der Elternzeit.", "Die Weiterbildung von Frau Richter spielt keine Rolle. Es gibt 2 Abgänge und 1 Zugang."], "b": "E", "teile": [{"typ": "zahlen", "frage": "Füllen Sie das Rechenschema bis zum 30.06.2027 aus.", "felder": [{"id": "f1", "label": "Bruttopersonalbedarf (Stellenplan)", "h": "74e021f5"}, {"id": "f2", "label": "– Ist-Personalbestand", "h": "f9a46cbd"}, {"id": "f3", "label": "= Unterdeckung", "h": "812097bc"}, {"id": "f4", "label": "+ Abgänge", "h": "c0bf5c59"}, {"id": "f5", "label": "– Zugänge", "h": "612826fb"}, {"id": "f6", "label": "= Nettopersonalbedarf", "h": "1b407e80"}]}]}, {"id": "a3", "nr": 3, "titel": "Welcher Bedarf ist das?", "thema": "Arten des Personalbedarfs", "intro": "Thomas Brandt sammelt Fälle für die Personalplanung 2027. Neben jedem Fall fehlt noch, um welche Art von Personalbedarf es geht.", "notiz": [], "tipps": ["Ersatzbedarf: jemand geht, die Stelle wird wieder besetzt. Neubedarf: zusätzliche Stelle. Nachholbedarf: früher nicht besetzte Stelle wird nachgeholt. Reservebedarf: Puffer für Urlaub und Krankheit. Nachwuchsbedarf: Ausbildung. Minderbedarf: es werden weniger Leute gebraucht.", "Jede Bedarfsart kommt genau einmal vor. Der Lager-Fall ist der Nachholbedarf."], "b": "R", "teile": [{"typ": "match", "frage": "Ordnen Sie jedem Fall die Bedarfsart zu.", "optionen": ["Ersatzbedarf", "Neubedarf", "Nachholbedarf", "Reservebedarf", "Nachwuchsbedarf", "Minderbedarf"], "items": [{"id": "b1", "text": "Monika Becker geht in Rente. Ihre Stelle im Showroom soll wieder besetzt werden.", "h": "071709a8"}, {"id": "b2", "text": "Wegen zwei neuer Großkunden schafft Lindner eine zusätzliche Stelle im Vertrieb.", "h": "afb785c2"}, {"id": "b3", "text": "Eine Stelle im Lager ist seit dem Sommer unbesetzt. Die Kollegen machen seitdem Überstunden.", "h": "b5e51c64"}, {"id": "b4", "text": "Für Urlaub und Krankheit der Fahrer plant Lindner eine Springerin ein.", "h": "ba4b8518"}, {"id": "b5", "text": "Ab September 2027 will Lindner zwei statt einem Azubi einstellen.", "h": "f2a0df8d"}, {"id": "b6", "text": "Durch eine neue Buchhaltungs-Software fällt in der Verwaltung eine Stelle weg.", "h": "36431fad"}]}]}, {"id": "a4", "nr": 4, "titel": "Intern oder extern?", "thema": "Wege der Personalbeschaffung", "intro": "Für die Becker-Nachfolge hat Jasmin Klein aus dem Kundenservice Interesse gezeigt. Sabine Lindner möchte eine Übersicht: „Was spricht für eine interne, was für eine externe Besetzung?“", "notiz": [], "tipps": ["Intern = aus dem eigenen Betrieb (Ausschreibung im Haus, Versetzung, Übernahme von Azubis). Extern = vom Arbeitsmarkt (Stellenanzeige, Agentur für Arbeit, Personalberatung, Zeitarbeit).", "Jede Spalte kommt genau zweimal vor. „Betriebsblindheit“ und „neue Lücke“ sind die Nachteile intern."], "b": "S", "teile": [{"typ": "match", "frage": "Ordnen Sie jede Aussage zu.", "optionen": ["Vorteil intern", "Nachteil intern", "Vorteil extern", "Nachteil extern"], "items": [{"id": "i1", "text": "Die Einarbeitung ist kürzer, weil die Person den Betrieb kennt.", "h": "e691a7b0"}, {"id": "i2", "text": "Es gibt eine größere Auswahl an Bewerberinnen und Bewerbern.", "h": "564e2a23"}, {"id": "i3", "text": "An der alten Stelle entsteht eine neue Lücke (Folgebedarf).", "h": "f24898c1"}, {"id": "i4", "text": "Anzeigen und Personalberatung kosten Geld und Zeit.", "h": "22e08680"}, {"id": "i5", "text": "Aufstiegschancen motivieren die Belegschaft.", "h": "03964dd4"}, {"id": "i6", "text": "Neue Ideen und Erfahrungen kommen ins Unternehmen.", "h": "b5323d47"}, {"id": "i7", "text": "„Betriebsblindheit“: Abläufe werden nicht hinterfragt.", "h": "fe660485"}, {"id": "i8", "text": "Das Risiko einer Fehlbesetzung ist höher, weil man die Person nicht kennt.", "h": "89f2f1e4"}]}, {"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "Welcher Weg gehört zur internen Personalbeschaffung?", "optionen": ["Zeitarbeitsfirma", "Personalberatung", "Agentur für Arbeit", "Übernahme von Mia Wagner nach der Ausbildung"], "h": "d91913da"}]}]}, {"id": "a5", "nr": 5, "titel": "Die Anzeige für den Kundenservice", "thema": "Stellenanzeige und AGG", "intro": "Wechselt Frau Klein in den Showroom, braucht der Kundenservice Ersatz. Aylin Demir hat schon einen Entwurf für die Anzeige geschrieben. Felix Stein hat daneben notiert: „So nicht! Fünf Stellen verstoßen gegen das AGG.“", "notiz": [], "tipps": ["§ 11 AGG: Stellen neutral ausschreiben. Verboten sind Benachteiligungen wegen Rasse/ethnischer Herkunft, Geschlecht, Religion/Weltanschauung, Behinderung, Alter und sexueller Identität (§ 1). Erlaubt ist, was die Tätigkeit wirklich verlangt (§ 8), und positive Maßnahmen (§ 5). Merksatz: Die Anzeige beschreibt die Stelle, nicht die Person.", "Achten Sie auf: Geschlecht im Stellentitel, Alter (zwei Stellen), Herkunft und Behinderung. „Sehr gute Deutschkenntnisse … für Kundentelefonate“ ist erlaubt, „Muttersprache“ nicht."], "b": "O", "teile": [{"typ": "markieren", "frage": "Tippen Sie die fünf Stellen an, die gegen das AGG verstoßen. Vorsicht: Einige Anforderungen sind erlaubt.", "kopf": "Lindner Bürowelt am Main KG · Aschaffenburg", "tokens": [{"id": "w1", "text": "Wir suchen eine Kundenservice-Mitarbeiterin", "h": "722d7605"}, {"id": "w2", "text": "in Vollzeit oder Teilzeit.", "h": "82aa78af"}, {"id": "w3", "text": "Sie verstärken unser junges, dynamisches Team", "h": "a5127cf7"}, {"id": "w4", "text": "und betreuen unsere Firmenkunden am Telefon und per E-Mail.", "h": "8c4e2649"}, {"id": "w5", "text": "Sie haben eine abgeschlossene kaufmännische Ausbildung", "h": "1dca6106"}, {"id": "w6", "text": "und sind Berufseinsteigerin bis 30 Jahre.", "h": "ae469a30"}, {"id": "w7", "text": "Sie sprechen Deutsch als Muttersprache", "h": "4f35008b"}, {"id": "w8", "text": "und haben Erfahrung mit CRM-Software.", "h": "08f2930d"}, {"id": "w9", "text": "Sie sind körperlich voll belastbar.", "h": "9b6ecf5d"}, {"id": "w10", "text": "Sehr gute Deutschkenntnisse in Wort und Schrift sind für die Kundentelefonate wichtig.", "h": "c101b946"}, {"id": "w11", "text": "Wir bieten: 39-Stunden-Woche, Gleitzeit und 30 Urlaubstage.", "h": "2f857e89"}, {"id": "w12", "text": "Bewerbungen schwerbehinderter Menschen sind ausdrücklich erwünscht.", "h": "f3e6c038"}], "anzahl": 5}, {"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "Felix Stein schreibt noch: „Und ein wichtiger Baustein fehlt ganz.“ Welcher?", "optionen": ["Leistungen des Unternehmens", "Aufgaben der Stelle", "Kontakt: Ansprechperson und Bewerbungsweg", "Angaben zum Unternehmen"], "h": "0a21ccc4"}]}]}, {"id": "a6", "nr": 6, "titel": "Post vom Betriebsrat", "thema": "Betriebsrat bei der Einstellung (BetrVG)", "intro": "Im Fach liegt ein Brief von Klaus Reiter, dem Betriebsratsvorsitzenden: „Wir erinnern an unsere Rechte bei der Neubesetzung im Showroom.“ Beantworten Sie Felix Steins Fragen dazu.", "notiz": [], "tipps": ["§ 93 BetrVG: Der Betriebsrat kann eine innerbetriebliche Ausschreibung verlangen. § 99 BetrVG: In Betrieben mit mehr als 20 wahlberechtigten Arbeitnehmern muss der Arbeitgeber den Betriebsrat vor jeder Einstellung unterrichten, ihm die Bewerbungsunterlagen vorlegen und seine Zustimmung einholen. Frist: eine Woche, schriftlich mit Gründen. Schweigt er, gilt die Zustimmung als erteilt.", "Verweigern darf der Betriebsrat nur aus Gründen, die im Gesetz stehen, z. B. wenn die verlangte interne Ausschreibung fehlt (§ 99 Abs. 2 Nr. 5) oder ein Gesetz verletzt wird."], "b": "N", "teile": [{"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "Lindner hat 47 Arbeitnehmer. Warum muss der Betriebsrat jeder Einstellung zustimmen?", "optionen": ["Weil es im Arbeitsvertrag steht", "Weil Lindner mehr als 20 wahlberechtigte Arbeitnehmer hat (§ 99 BetrVG)", "Weil es überhaupt einen Betriebsrat gibt", "Weil Lindner mehr als 50 Arbeitnehmer hat"], "h": "b2299a6b"}, {"id": "m2", "frage": "Was kann der Betriebsrat verlangen, bevor Lindner extern sucht (§ 93 BetrVG)?", "optionen": ["Dass die Stelle zuerst im Betrieb ausgeschrieben wird", "Dass die Stelle befristet wird", "Dass er die neue Person selbst aussucht", "Dass eine Personalberatung beauftragt wird"], "h": "0edcacbe"}, {"id": "m3", "frage": "Welche Unterlagen muss Lindner dem Betriebsrat vor der Einstellung vorlegen?", "optionen": ["Nur den Arbeitsvertrag der neuen Person", "Die Bewerbungsunterlagen", "Die Gehaltsabrechnungen aller Beschäftigten", "Keine, eine kurze Info reicht"], "h": "566acfb2"}, {"id": "m4", "frage": "Der Betriebsrat meldet sich eine Woche lang nicht. Was gilt?", "optionen": ["Die Einstellung ist abgelehnt", "Lindner muss noch einmal fragen", "Die Zustimmung gilt als erteilt", "Die Geschäftsführung entscheidet neu"], "h": "c2879e6a"}, {"id": "m5", "frage": "Wann darf der Betriebsrat die Zustimmung z. B. verweigern?", "optionen": ["Wenn er lieber jemand anderen hätte", "Wenn die Person jünger als 30 ist", "Wenn die verlangte interne Ausschreibung fehlt", "Wenn ihm die Person unsympathisch ist"], "h": "9c83998e"}]}]}, {"id": "a7", "nr": 7, "titel": "Das Anschreiben und der Lebenslauf", "thema": "Bewerbungsunterlagen: DIN 5008 und Lebenslauf", "intro": "Eine Bewerbung ist beim Kopieren durcheinandergeraten. Bringen Sie das Anschreiben wieder in Ordnung und prüfen Sie den Lebenslauf.", "notiz": [], "tipps": ["DIN 5008: Absender, Anschrift, Datum, Betreff (fett, ohne „Betreff“), Anrede mit Komma, Text, Gruß ohne Komma, Unterschrift, Anlagen. Lebenslauf: tabellarisch, antichronologisch, Monat/Jahr, lückenlos. Tabu nach AGG: Alter, Geschlecht, Herkunft, Religion, Behinderung, sexuelle Identität, Foto, Familienstand, Kinder, auch Elternzeit.", "Im Lebenslauf sind es fünf Tabu-Angaben. Ausbildung, Berufserfahrung und Kenntnisse zählen."], "b": "A", "teile": [{"typ": "reihenfolge", "frage": "Tippen Sie die Bausteine des Anschreibens von oben nach unten in der richtigen Reihenfolge an.", "pos": ["40ebc2b5", "d541cc59", "9aa79f21", "d817292d", "185df765", "44b35d51", "d0cc48b9", "13c1765d", "b0989235"], "tokens": [{"id": "r9", "text": "Anlagen"}, {"id": "r8", "text": "Unterschrift und Name"}, {"id": "r1", "text": "Absender (Name, Anschrift, Telefon, E-Mail)"}, {"id": "r4", "text": "Bewerbung als Fachberaterin Showroom (fett)"}, {"id": "r6", "text": "Text: Warum ich zur Stelle passe, Eintrittstermin"}, {"id": "r2", "text": "Anschrift: Lindner Bürowelt am Main KG, Herr Brandt"}, {"id": "r5", "text": "Sehr geehrter Herr Brandt,"}, {"id": "r3", "text": "Datum"}, {"id": "r7", "text": "Mit freundlichen Grüßen"}]}, {"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "Welche Betreffzeile ist nach DIN 5008 richtig?", "optionen": ["Betreff: Bewerbung als Fachberaterin Showroom", "BETREFF – Bewerbung", "Betr.: Ihre Anzeige", "Bewerbung als Fachberaterin Showroom (fett, ohne das Wort „Betreff“)"], "h": "6ee2f2d2"}, {"id": "m2", "frage": "Wie ist ein Lebenslauf heute üblicherweise aufgebaut?", "optionen": ["Stichworte ohne Daten", "Tabellarisch und antichronologisch (aktuell oben), mit Monat/Jahr", "Tabellarisch, ältestes zuerst, nur Jahreszahlen", "Als Fließtext, ältestes zuerst"], "h": "085ba033"}]}, {"typ": "markieren", "frage": "Tippen Sie alle Angaben im Lebenslauf an, die bei der Auswahl keine Rolle spielen dürfen (AGG).", "kopf": "Lebenslauf (Auszug)", "tokens": [{"id": "l1", "text": "Foto", "h": "89ef12ce"}, {"id": "l2", "text": "Ausbildung Kauffrau im Einzelhandel (IHK)", "h": "2f5023b0"}, {"id": "l3", "text": "Familienstand: verheiratet, zwei Kinder", "h": "ace78848"}, {"id": "l4", "text": "Konfession: evangelisch", "h": "70ce641d"}, {"id": "l5", "text": "6 Jahre Kundenberatung im Möbelhaus", "h": "e0cc90cd"}, {"id": "l6", "text": "Elternzeit 02/2022 – 01/2024", "h": "03b4022f"}, {"id": "l7", "text": "CRM und Warenwirtschaft sicher", "h": "814b66c7"}, {"id": "l8", "text": "Geburtsdatum", "h": "f429f759"}, {"id": "l9", "text": "Englisch B2", "h": "61adbb09"}], "anzahl": 5}]}, {"id": "a8", "nr": 8, "titel": "Geheimsprache im Zeugnis", "thema": "Arbeitszeugnis: Zufriedenheitsformel", "intro": "In der letzten Akte liegen vier Arbeitszeugnisse. Felix Stein hat notiert: „Die Noten der vier Sätze ergeben, von oben nach unten gelesen, den Zahlencode für das Fach mit dem letzten Buchstaben.“", "notiz": ["A: „Sie erledigte ihre Aufgaben stets zu unserer vollen Zufriedenheit.“", "B: „Er erledigte die ihm übertragenen Aufgaben im Großen und Ganzen zu unserer Zufriedenheit.“", "C: „Sie erledigte alle Aufgaben stets zu unserer vollsten Zufriedenheit.“", "D: „Er erledigte die Aufgaben zu unserer vollen Zufriedenheit.“"], "tipps": ["Zufriedenheitsformel: 1 = stets zu unserer vollsten Zufriedenheit · 2 = stets zu unserer vollen Zufriedenheit · 3 = zu unserer vollen Zufriedenheit · 4 = zu unserer Zufriedenheit · 5 = im Großen und Ganzen zu unserer Zufriedenheit · 6 = bemühte sich. Krankheiten gehören nicht ins Zeugnis.", "Achten Sie auf „stets“ und auf „vollen“ oder „vollsten“. Satz C ist die Note 1."], "b": "L", "teile": [{"typ": "code", "frage": "Geben Sie den vierstelligen Zahlencode ein (Note A, B, C, D).", "h": "aa6a6ba2", "laenge": 4}, {"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "In einem Zeugnis steht noch ein Satz. Welcher gehört gar nicht hinein?", "optionen": ["„Wir danken ihm für die gute Zusammenarbeit.“", "„Sein Verhalten gegenüber Vorgesetzten, Kollegen und Kunden war stets einwandfrei.“", "„Er betreute rund 120 Firmenkunden.“", "„Im Jahr 2024 war er sechs Wochen krank.“"], "h": "30cb836f"}]}]}], "bonus": {"id": "bonus", "titel": "Bonus-Akte für Schnelle", "intro": "Im Schrank liegt noch ein Umschlag: „Für alle, die noch Zeit haben. Prüfungsfragen von Felix Stein.“", "notiz": [], "tipps": [], "teile": [{"typ": "mc", "frage": "", "fragen": [{"id": "m1", "frage": "Uwe Zimmermann ist eine Woche krank. Seine Touren müssen sofort gefahren werden. Was hilft am schnellsten?", "optionen": ["Einen Azubi einstellen", "Eine Zeitarbeitskraft anfordern oder Mehrarbeit im Team", "Eine Stellenanzeige schalten", "Eine Personalberatung beauftragen"], "h": "ccbf2ff5"}, {"id": "m2", "frage": "Mit wem hat eine Zeitarbeitskraft ihren Arbeitsvertrag?", "optionen": ["Mit Lindner", "Mit der Zeitarbeitsfirma (Verleiher)", "Mit dem Betriebsrat", "Mit der Agentur für Arbeit"], "h": "f89efeb3"}, {"id": "m3", "frage": "Welches Dokument legt Muss- und Kann-Kriterien für die Auswahl fest?", "optionen": ["Anforderungsprofil", "Stellenplan", "Stellenbeschreibung", "Arbeitszeugnis"], "h": "a3bd4239"}, {"id": "m4", "frage": "Was beschreibt der qualitative Personalbedarf?", "optionen": ["Was die Stelle kostet", "Wann die Stelle besetzt wird", "Welche Qualifikationen die Mitarbeitenden brauchen", "Wie viele Mitarbeitende gebraucht werden"], "h": "bc39f901"}, {"id": "m5", "frage": "Eine Bewerberin wurde wegen ihres Alters abgelehnt. Was kann sie nach dem AGG verlangen?", "optionen": ["Die Stelle", "Eine Entschädigung, bis zu drei Monatsgehälter, wenn sie auch sonst nicht eingestellt worden wäre", "Nichts", "Eine Abmahnung des Arbeitgebers"], "h": "b3cb465c"}]}]}, "wortH": "0bd687fa", "wortLaenge": 8, "salt": "lindner-2026"};
+const SPEICHER = 'lindner-escape-v1';
+
+// ---------- Hilfen ----------
+function norm(s){return String(s).normalize('NFC').trim().toLowerCase().replace(/\s+/g,'');}
+function h(...t){
+  const bytes = new TextEncoder().encode(D.salt + '|' + t.map(norm).join('|'));
+  let x = 0x811c9dc5;
+  for (const b of bytes){ x ^= b; x = Math.imul(x, 0x01000193) >>> 0; }
+  return x.toString(16).padStart(8,'0');
+}
+function el(tag, attrs={}, ...kinder){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k==='class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k,'');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const k of kinder.flat()){ if (k==null) continue; e.append(k.nodeType ? k : document.createTextNode(k)); }
+  return e;
+}
+function laden(){ try{ return JSON.parse(localStorage.getItem(SPEICHER)) || null; }catch(e){ return null; } }
+function speichern(){ try{ localStorage.setItem(SPEICHER, JSON.stringify(S)); }catch(e){} }
+function neu(){ return {team:'', start:null, ende:null, teilOk:{}, antw:{}, tipps:{}, bonusOk:false, ansicht:'start'}; }
+let S = laden() || neu();
+const app = document.getElementById('app');
+
+function zeit(ms){ const s=Math.max(0,Math.floor(ms/1000)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function uhrTick(){
+  const u = document.getElementById('uhr');
+  if (!S.start){ u.hidden = true; return; }
+  u.hidden = false;
+  u.textContent = '⏱ ' + zeit((S.ende || Date.now()) - S.start);
+}
+setInterval(uhrTick, 1000);
+
+function akteGeloest(a){ return a.teile.every((_,i)=>S.teilOk[a.id+'.'+i]); }
+function anzahlGeloest(){ return D.akten.filter(akteGeloest).length; }
+function tippsGesamt(){ return Object.values(S.tipps).reduce((x,y)=>x+y,0); }
+
+function zeige(ansicht, akteId){ S.ansicht = ansicht; S.akte = akteId || null; speichern(); render(); window.scrollTo(0,0); }
+
+// ---------- Ansichten ----------
+function render(){
+  app.innerHTML = '';
+  uhrTick();
+  if (S.ende && S.ansicht !== 'bonus') S.ansicht = S.ansicht === 'akte' ? 'ende' : S.ansicht;
+  ({start:vStart, buero:vBuero, akte:vAkte, schrank:vSchrank, ende:vEnde, bonus:vBonus}[S.ansicht] || vStart)();
+}
+
+function vStart(){
+  if (S.start){ return zeige('buero'); }
+  const inp = el('input',{type:'text',id:'team',maxlength:'30',autocomplete:'off',placeholder:'z. B. Team Showroom'});
+  inp.value = S.team || '';
+  app.append(
+    el('h1',{}, D.titel),
+    el('div',{class:'karte story'}, D.story.map(t=>el('p',{},t))),
+    el('div',{class:'karte'}, el('h2',{style:'margin-top:0'},'So geht’s'), el('ul',{class:'liste'}, D.soGehts.map(t=>el('li',{},t)))),
+    el('div',{class:'karte'},
+      el('label',{class:'feld',for:'team'},'Teamname (Fantasiename, keine echten Namen nötig)'),
+      inp,
+      el('div',{class:'btnreihe'}, el('button',{class:'btn orange',onclick:()=>{
+        const n = inp.value.trim();
+        if (!n){ inp.focus(); inp.style.borderColor='var(--rot)'; return; }
+        S.team = n; S.start = Date.now(); zeige('buero');
+      }},'Los geht’s ▶'))
+    )
+  );
+}
+
+function buchstabenLeiste(){
+  return el('div',{class:'leiste','aria-label':'Gefundene Buchstaben'},
+    D.akten.map(a=> akteGeloest(a) ? el('span',{},a.b) : el('span',{class:'leer'},'·')));
+}
+
+function vBuero(){
+  const n = anzahlGeloest();
+  app.append(
+    el('h1',{}, 'Personalbüro · Team ', S.team),
+    el('p',{}, `Sie haben ${n} von ${D.akten.length} Akten geknackt. Tippen Sie auf eine Akte.`),
+    buchstabenLeiste(),
+    el('div',{class:'raster'}, D.akten.map(a=>{
+      const f = akteGeloest(a);
+      return el('button',{class:'akte'+(f?' fertig':''),onclick:()=>zeige('akte',a.id)},
+        el('span',{class:'bu','aria-hidden':'true'}, f ? a.b : '?'),
+        el('span',{class:'nr'},'Akte '+a.nr + (f?' ✓':'')),
+        el('span',{class:'ti'},a.titel),
+        el('span',{class:'th'},a.thema));
+    })),
+    el('div',{class:'karte',style:'text-align:center'},
+      el('p',{style:'font-weight:700;margin-top:0'},'🔒 Der Personalschrank'),
+      el('p',{class:'klein'}, n<D.akten.length ? 'Das Schloss lässt sich erst öffnen, wenn alle acht Buchstaben gefunden sind.' : 'Alle Buchstaben gefunden! Bringen Sie sie in die richtige Reihenfolge.'),
+      el('button',{class:'btn orange',disabled:n<D.akten.length,onclick:()=>zeige('schrank')},'Zum Schrank')
+    ),
+    resetKnopf()
+  );
+}
+
+function resetKnopf(){
+  let scharf = false;
+  const b = el('button',{onclick:()=>{
+    if (!scharf){ scharf = true; b.textContent = 'Wirklich alles löschen? Nochmal tippen.'; setTimeout(()=>{scharf=false;b.textContent='Neu beginnen (für ein anderes Team)';},4000); return; }
+    S = neu(); speichern(); render();
+  }},'Neu beginnen (für ein anderes Team)');
+  return el('div',{class:'reset'}, b);
+}
+
+function akteById(id){ return id==='bonus' ? D.bonus : D.akten.find(a=>a.id===id); }
+
+function vAkte(){
+  const a = akteById(S.akte);
+  if (!a) return zeige('buero');
+  app.append(
+    el('button',{class:'zurueck',onclick:()=>zeige('buero')},'← Zurück ins Büro'),
+    el('h1',{}, 'Akte ', String(a.nr), ': ', a.titel),
+    el('p',{class:'klein'}, a.thema),
+    el('div',{class:'karte'},
+      el('p',{style:'margin-top:0'}, a.intro),
+      a.notiz.length ? el('div',{class:'notiz'}, a.notiz.map(t=>el('p',{},t))) : null,
+      a.teile.map((t,i)=>teilRender(a,t,i))
+    ),
+    tippBox(a),
+    loesungsBanner(a)
+  );
+}
+
+function loesungsBanner(a){
+  const box = el('div',{id:'banner'});
+  if (akteGeloest(a)){
+    box.append(el('div',{class:'geloest-banner'},
+      el('div',{class:'gross'}, a.b),
+      el('div',{}, el('div',{style:'font-weight:800;font-size:1.15rem'},'Akte geknackt!'),
+        el('div',{},'Ihr Buchstabe: ', el('b',{},a.b), '. Er ist im Büro gespeichert.'))),
+      el('div',{class:'btnreihe'}, el('button',{class:'btn',onclick:()=>zeige('buero')},'Zur nächsten Akte')));
+  }
+  return box;
+}
+
+function tippBox(a){
+  if (!a.tipps.length) return null;
+  const box = el('div',{class:'tipps'}, el('h2',{},'Hilfe'));
+  a.tipps.forEach((t,i)=>{
+    const d = el('details',{}, el('summary',{}, `💡 Tipp ${i+1} ${i===0?'(Wissen)':'(Hinweis)'}`), el('p',{},t));
+    if ((S.tipps[a.id]||0) > i) d.open = true;
+    d.addEventListener('toggle',()=>{
+      if (d.open && (S.tipps[a.id]||0) <= i){ S.tipps[a.id] = i+1; speichern(); }
+    });
+    box.append(d);
+  });
+  box.append(el('p',{class:'klein'},'Benutzte Tipps werden auf dem Schlussbildschirm angezeigt.'));
+  return box;
+}
+
+function nachLoesen(a){
+  if (akteGeloest(a)){
+    const alt = document.getElementById('banner');
+    const neuB = loesungsBanner(a);
+    alt.replaceWith(neuB);
+    if (a.id==='bonus'){ S.bonusOk = true; speichern(); }
+    setTimeout(()=>neuB.scrollIntoView({behavior:'smooth',block:'center'}),50);
+  }
+}
+
+function meldung(box, art, text){ box.className = 'meldung '+art; box.textContent = text; box.hidden = false; }
+
+function teilRender(a,t,i){
+  const key = a.id+'.'+i;
+  const ok = !!S.teilOk[key];
+  const antw = S.antw[key] || (S.antw[key] = {});
+  const wrap = el('div',{class:'teil'});
+  if (t.frage) wrap.append(el('div',{class:'frage'}, t.frage));
+  const msg = el('div',{hidden:true});
+  const pruefen = (fn)=> el('div',{class:'btnreihe'}, el('button',{class:'btn',disabled:ok,onclick:()=>{ fn(); }}, ok?'✓ Gelöst':'Prüfen'));
+  const fertig = (text)=>{ S.teilOk[key]=true; speichern(); meldung(msg,'ok',text||'Richtig!'); wrap.querySelectorAll('button.btn').forEach(b=>{b.disabled=true;b.textContent='✓ Gelöst';}); nachLoesen(a); };
+
+  if (t.typ==='match'){
+    const zeilen = t.items.map(it=>{
+      const sel = el('select',{'aria-label':it.text,disabled:ok}, el('option',{value:''},'– bitte wählen –'), t.optionen.map(o=>el('option',{value:o},o)));
+      sel.value = antw[it.id] || '';
+      sel.addEventListener('change',()=>{ antw[it.id]=sel.value; speichern(); z.classList.remove('ok','falsch'); });
+      const z = el('div',{class:'zeile'+(ok?' ok':'')}, el('div',{},it.text), sel);
+      z._pruef = ()=>{ const r = sel.value && h(key,it.id,sel.value)===it.h; z.classList.toggle('ok',!!r); z.classList.toggle('falsch',!r); return r; };
+      return z;
+    });
+    wrap.append(...zeilen, pruefen(()=>{
+      const r = zeilen.filter(z=>z._pruef()).length;
+      if (r===zeilen.length) fertig('Alles richtig zugeordnet!');
+      else meldung(msg,'falsch',`${r} von ${zeilen.length} richtig. Die roten Zeilen stimmen noch nicht.`);
+    }), msg);
+  }
+  else if (t.typ==='zahlen'){
+    const grid = el('div',{class:'rechen'});
+    const felder = t.felder.map((f,fi)=>{
+      const inp = el('input',{type:'text',inputmode:'numeric',pattern:'[0-9]*','aria-label':f.label,disabled:ok,autocomplete:'off'});
+      inp.value = antw[f.id] || '';
+      inp.addEventListener('input',()=>{ antw[f.id]=inp.value; speichern(); w.classList.remove('ok','falsch'); });
+      const sum = f.label.startsWith('=');
+      const w = el('div',{class:(ok?'ok':'')+(sum?' sum':'')}, inp);
+      grid.append(el('div',{class:'lab'+(sum?' sum':'')}, f.label), w);
+      return ()=>{ const r = h(key,f.id,inp.value.replace(/[^0-9-]/g,''))===f.h; w.classList.toggle('ok',r); w.classList.toggle('falsch',!r); return r; };
+    });
+    wrap.append(grid, pruefen(()=>{
+      const r = felder.filter(f=>f()).length;
+      if (r===felder.length) fertig('Richtig gerechnet!');
+      else meldung(msg,'falsch',`${r} von ${felder.length} Feldern stimmen. Prüfen Sie die roten Felder.`);
+    }), msg);
+  }
+  else if (t.typ==='mc'){
+    const fr = t.fragen.map(q=>{
+      const box = el('div',{class:'mcfrage'+(ok?' ok':'')}, el('div',{class:'q'},q.frage));
+      const opts = el('div',{class:'opts',role:'radiogroup'});
+      q.optionen.forEach(o=>{
+        const b = el('button',{class:'opt'+(antw[q.id]===o?' gew':''),role:'radio','aria-checked':String(antw[q.id]===o),disabled:ok,onclick:()=>{
+          antw[q.id]=o; speichern(); box.classList.remove('ok','falsch');
+          opts.querySelectorAll('.opt').forEach(x=>{x.classList.toggle('gew',x===b); x.setAttribute('aria-checked',String(x===b));});
+        }}, o);
+        opts.append(b);
+      });
+      box.append(opts);
+      box._pruef = ()=>{ const r = antw[q.id] && h(key,q.id,antw[q.id])===q.h; box.classList.toggle('ok',!!r); box.classList.toggle('falsch',!r); return r; };
+      return box;
+    });
+    wrap.append(...fr, pruefen(()=>{
+      const r = fr.filter(f=>f._pruef()).length;
+      if (r===fr.length) fertig(fr.length>1?'Alle Antworten richtig!':'Richtig!');
+      else meldung(msg,'falsch', fr.length>1 ? `${r} von ${fr.length} richtig. Rot markiert = noch falsch.` : 'Leider falsch. Versuchen Sie es noch einmal.');
+    }), msg);
+  }
+  else if (t.typ==='markieren'){
+    const istListe = t.tokens.every(x=>x.text.length<60) && !t.kopf.startsWith('Lindner');
+    const flaeche = el('div',{class: istListe ? 'anzeige liste-tok' : 'anzeige'});
+    if (t.kopf) flaeche.append(el('div',{class:'kopf',style:istListe?'width:100%':''}, t.kopf));
+    const set = new Set(antw.an || []);
+    t.tokens.forEach(tk=>{
+      const b = el('button',{class:'tok'+(set.has(tk.id)?' an':''),'aria-pressed':String(set.has(tk.id)),disabled:ok,onclick:()=>{
+        set.has(tk.id) ? set.delete(tk.id) : set.add(tk.id);
+        b.classList.toggle('an', set.has(tk.id)); b.setAttribute('aria-pressed',String(set.has(tk.id)));
+        antw.an=[...set]; speichern();
+      }}, tk.text);
+      flaeche.append(b, istListe ? '' : ' ');
+    });
+    wrap.append(flaeche, el('p',{class:'klein'},'Antippen = markieren, nochmal antippen = Markierung weg.'), pruefen(()=>{
+      let treffer=0, falsch=0;
+      t.tokens.forEach(tk=>{ const an = set.has(tk.id); const soll = h(key,tk.id,'1')===tk.h; if (an&&soll) treffer++; if (an&&!soll) falsch++; });
+      if (treffer===t.anzahl && falsch===0) fertig('Genau richtig markiert!');
+      else meldung(msg,'falsch',`Sie haben ${treffer} von ${t.anzahl} richtigen Stellen gefunden` + (falsch?` und ${falsch} Stelle(n) markiert, die erlaubt sind.`:'.'));
+    }), msg);
+  }
+  else if (t.typ==='reihenfolge'){
+    let folge = (antw.folge||[]).slice();
+    const ziel = el('div',{class:'reihe-ziel'});
+    const pool = el('div',{class:'reihe-pool'});
+    const zeichnen = ()=>{
+      ziel.innerHTML=''; pool.innerHTML='';
+      for (let p=0;p<t.tokens.length;p++){
+        const tid = folge[p]; const tk = t.tokens.find(x=>x.id===tid);
+        ziel.append(el('div',{class:tk?'voll':''}, tk?tk.text:''));
+      }
+      t.tokens.forEach(tk=>pool.append(el('button',{disabled:ok||folge.includes(tk.id),onclick:()=>{ folge.push(tk.id); antw.folge=folge; speichern(); msg.hidden=true; zeichnen(); }}, tk.text)));
+    };
+    zeichnen();
+    const zur = el('button',{class:'btn zweit',disabled:ok,onclick:()=>{ folge=[]; antw.folge=[]; speichern(); msg.hidden=true; zeichnen(); }},'Zurücksetzen');
+    const pr = el('button',{class:'btn',disabled:ok,onclick:()=>{
+      if (folge.length<t.tokens.length){ meldung(msg,'info','Tippen Sie zuerst alle Bausteine an.'); return; }
+      let r=0; folge.forEach((tid,p)=>{ if (h(key,p,tid)===t.pos[p]) r++; });
+      if (r===t.tokens.length){ zur.disabled=true; fertig('Reihenfolge stimmt!'); }
+      else meldung(msg,'falsch',`${r} von ${t.tokens.length} Bausteinen stehen an der richtigen Stelle. Zurücksetzen und neu versuchen.`);
+    }}, ok?'✓ Gelöst':'Prüfen');
+    wrap.append(el('p',{class:'klein'},'Tippen Sie unten auf die Bausteine. Sie erscheinen oben in der Reihenfolge, in der Sie tippen.'), ziel, pool, el('div',{class:'btnreihe'}, pr, zur), msg);
+  }
+  else if (t.typ==='code'){
+    const inp = el('input',{type:'text',inputmode:'numeric',pattern:'[0-9]*',maxlength:String(t.laenge),class:'codefeld',disabled:ok,autocomplete:'off','aria-label':'Zahlencode'});
+    inp.value = antw.code || '';
+    inp.addEventListener('input',()=>{ antw.code = inp.value; speichern(); });
+    const w = el('div',{class:ok?'ok':''}, inp);
+    wrap.append(w, pruefen(()=>{
+      const r = h(key, inp.value.replace(/\D/g,''))===t.h;
+      w.classList.toggle('ok',r); w.classList.toggle('falsch',!r);
+      if (r) fertig('Code stimmt!'); else meldung(msg,'falsch','Der Code stimmt nicht. Prüfen Sie jede Note einzeln.');
+    }), msg);
+  }
+  if (ok) meldung(msg,'ok','Gelöst.');
+  return wrap;
+}
+
+function vSchrank(){
+  if (anzahlGeloest()<D.akten.length) return zeige('buero');
+  const felder = [];
+  const reihe = el('div',{class:'schloss'});
+  for (let i=0;i<D.wortLaenge;i++){
+    const inp = el('input',{type:'text',maxlength:'1',autocomplete:'off',autocapitalize:'characters','aria-label':'Buchstabe '+(i+1)});
+    inp.addEventListener('input',()=>{ inp.value = inp.value.slice(-1).toUpperCase(); if (inp.value && felder[i+1]) felder[i+1].focus(); });
+    inp.addEventListener('keydown',e=>{ if (e.key==='Backspace' && !inp.value && felder[i-1]) felder[i-1].focus(); });
+    felder.push(inp); reihe.append(inp);
+  }
+  const msg = el('div',{hidden:true});
+  app.append(
+    el('button',{class:'zurueck',onclick:()=>zeige('buero')},'← Zurück ins Büro'),
+    el('h1',{},'🔒 Der Personalschrank'),
+    el('div',{class:'karte'},
+      el('p',{style:'margin-top:0'},'Ihre acht Buchstaben aus den Akten:'),
+      buchstabenLeiste(),
+      el('p',{},'Welches Wort öffnet den Schrank? Es ist das Wort, um das sich das ganze Lernfeld dreht.'),
+      reihe,
+      el('div',{class:'btnreihe',style:'justify-content:center'}, el('button',{class:'btn orange',onclick:()=>{
+        const w = felder.map(f=>f.value).join('');
+        if (h('schrank',w)===D.wortH){ S.ende = Date.now(); speichern(); zeige('ende'); }
+        else meldung(msg,'falsch','Das Schloss klemmt. Versuchen Sie eine andere Reihenfolge.');
+      }},'Schloss öffnen')),
+      msg
+    )
+  );
+  felder[0].focus({preventScroll:true});
+}
+
+function vEnde(){
+  const dauer = zeit(S.ende - S.start);
+  const tipps = tippsGesamt();
+  app.append(el('div',{class:'karte ende'},
+    el('div',{class:'pokal'},'🗄️✨'),
+    el('h1',{},'Der Schrank ist offen!'),
+    el('p',{},'Frau Lindner hat morgen alle Unterlagen für das Gespräch mit dem Betriebsrat. Danke!'),
+    el('div',{class:'team'}, S.team),
+    el('table',{}, el('tbody',{},
+      el('tr',{}, el('td',{},'Zeit'), el('td',{}, el('b',{},dauer),' Min.')),
+      el('tr',{}, el('td',{},'Benutzte Tipps'), el('td',{}, el('b',{},String(tipps)),' von 16')),
+      el('tr',{}, el('td',{},'Bonus-Akte'), el('td',{}, S.bonusOk ? el('b',{},'⭐ geschafft') : 'offen')),
+      el('tr',{}, el('td',{},'Fertig um'), el('td',{}, new Date(S.ende).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),' Uhr'))
+    )),
+    el('p',{style:'font-weight:700'},'Zeigen Sie diesen Bildschirm der Lehrkraft.'),
+    el('div',{class:'btnreihe',style:'justify-content:center'},
+      S.bonusOk ? null : el('button',{class:'btn orange',onclick:()=>zeige('bonus')},'Bonus-Akte öffnen'),
+      el('button',{class:'btn zweit',onclick:()=>{ S.ansicht='rueckblick'; zeigeRueckblick(); }},'Akten noch einmal ansehen'))
+  ), resetKnopf());
+}
+
+function zeigeRueckblick(){
+  app.innerHTML='';
+  app.append(el('button',{class:'zurueck',onclick:()=>zeige('ende')},'← Zum Schlussbildschirm'),
+    el('h1',{},'Akten zum Nachlesen'),
+    el('div',{class:'raster'}, D.akten.map(a=>el('button',{class:'akte fertig',onclick:()=>{ S.ansicht='akte'; S.akte=a.id; app.innerHTML='';
+        app.append(el('button',{class:'zurueck',onclick:zeigeRueckblick},'← Zurück'), el('h1',{},'Akte '+a.nr+': '+a.titel), el('div',{class:'karte'}, el('p',{},a.intro), a.notiz.length?el('div',{class:'notiz'},a.notiz.map(t=>el('p',{},t))):null, a.teile.map((t,i)=>teilRender(a,t,i))), el('div',{class:'tipps'}, el('h2',{},'Merkwissen'), el('p',{},a.tipps[0])));
+        window.scrollTo(0,0);
+      }}, el('span',{class:'bu'},a.b), el('span',{class:'nr'},'Akte '+a.nr), el('span',{class:'ti'},a.titel), el('span',{class:'th'},a.thema)))));
+}
+
+function vBonus(){
+  const a = D.bonus;
+  app.append(
+    el('button',{class:'zurueck',onclick:()=>zeige('ende')},'← Zum Schlussbildschirm'),
+    el('h1',{}, '⭐ ', a.titel),
+    el('div',{class:'karte'}, el('p',{style:'margin-top:0'},a.intro), a.teile.map((t,i)=>teilRender(a,t,i))),
+    (()=>{ const b = el('div',{id:'banner'}); if (S.bonusOk) b.append(el('div',{class:'meldung ok'},'Bonus geschafft! ⭐ Zurück zum Schlussbildschirm.')); return b; })()
+  );
+}
+// Bonus-Banner überschreiben
+const _lb = loesungsBanner;
+loesungsBanner = function(a){
+  if (a.id!=='bonus') return _lb(a);
+  const b = el('div',{id:'banner'});
+  if (akteGeloest(a)) b.append(el('div',{class:'geloest-banner'}, el('div',{class:'gross'},'⭐'), el('div',{},el('b',{},'Bonus geschafft!'))), el('div',{class:'btnreihe'}, el('button',{class:'btn',onclick:()=>zeige('ende')},'Zum Schlussbildschirm')));
+  return b;
+};
+
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
