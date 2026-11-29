@@ -1,5 +1,5 @@
 // Offline-Cache für den Escape-Room
-const CACHE = 'escape-cb15d701ed';
+const CACHE = 'escape-bafb97490b';
 const DATEIEN = ['./', './index.html', './logo.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
