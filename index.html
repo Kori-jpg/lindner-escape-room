@@ -36,6 +36,7 @@ header .t{font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;
 .uhr.knapp{animation:blink 1s steps(2) infinite}
 .uhr.fertig{color:#6bf0a3;border-color:#163b27;box-shadow:0 0 10px rgba(80,230,150,.3) inset}
 @keyframes blink{50%{opacity:.45}}
+@media (max-width:500px){.uhr .lang{display:none}}
 .ton{background:none;border:1px solid rgba(255,255,255,.18);border-radius:10px;min-width:44px;min-height:40px;cursor:pointer}
 main{max-width:900px;margin:0 auto;padding:20px 16px 70px;position:relative}
 h1{font-size:1.75rem;line-height:1.2;margin:.1em 0 .4em;letter-spacing:-.01em}
@@ -260,7 +261,7 @@ function uhrTick(){
   if (S.ende){ u.classList.add('fertig'); u.textContent = '✓ ' + zeit(vergangen); return; }
   if (rest > 10*60*1000) u.classList.add('ruhig');
   if (rest > 0){ u.textContent = zeit(rest); if (rest < 5*60*1000) u.classList.add('knapp'); }
-  else u.textContent = '+' + zeit(-rest);
+  else { u.classList.add('ruhig'); u.innerHTML = '<span class="lang">Nachspielzeit </span>+' + zeit(-rest); }
 }
 setInterval(uhrTick, 1000);
 
